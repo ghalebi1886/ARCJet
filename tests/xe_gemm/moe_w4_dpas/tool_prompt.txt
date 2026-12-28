@@ -1,0 +1,231 @@
+<|im_start|>system
+You are a coding agent.
+
+# Tools
+
+You may call one or more functions.
+<tools>
+{"type": "function", "function": {"name": "Read", "description": "Reads a file from the local filesystem.", "parameters": {"type": "object", "properties": {"file_path": {"type": "string", "description": "Absolute path"}, "offset": {"type": "integer"}, "limit": {"type": "integer"}}, "required": ["file_path"]}}}
+{"type": "function", "function": {"name": "Bash", "description": "Executes a shell command and returns its output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}, "timeout": {"type": "integer", "description": "Milliseconds, max 600000"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "Grep", "description": "Searches file contents with a regular expression.", "parameters": {"type": "object", "properties": {"pattern": {"type": "string"}, "path": {"type": "string"}, "glob": {"type": "string"}, "output_mode": {"type": "string", "enum": ["content", "files_with_matches", "count"]}}, "required": ["pattern"]}}}
+</tools>
+
+Return each call as JSON inside <tool_call></tool_call>.<|im_end|>
+<|im_start|>user
+Check stock.json and tell me which rows have qty 0 or a price above 15, then fix the failing test.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "Read", "arguments": {"file_path": "/srv/app/data/stock.json", "limit": 200}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+[
+ {
+  "id": 0,
+  "sku": "AX-1000",
+  "qty": 0,
+  "price": 3.5,
+  "tags": [],
+  "dims": {
+   "w": 2,
+   "h": 1
+  },
+  "ok": false
+ },
+ {
+  "id": 1,
+  "sku": "AX-1037",
+  "qty": 7,
+  "price": 4.87,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 3,
+   "h": 3
+  },
+  "ok": true
+ },
+ {
+  "id": 2,
+  "sku": "AX-1074",
+  "qty": 14,
+  "price": 6.24,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 4,
+   "h": 5
+  },
+  "ok": true
+ },
+ {
+  "id": 3,
+  "sku": "AX-1111",
+  "qty": 21,
+  "price": 7.61,
+  "tags": [],
+  "dims": {
+   "w": 5,
+   "h": 7
+  },
+  "ok": true
+ },
+ {
+  "id": 4,
+  "sku": "AX-1148",
+  "qty": 5,
+  "price": 8.98,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 6,
+   "h": 9
+  },
+  "ok": false
+ },
+ {
+  "id": 5,
+  "sku": "AX-1185",
+  "qty": 12,
+  "price": 10.35,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 7,
+   "h": 11
+  },
+  "ok": true
+ },
+ {
+  "id": 6,
+  "sku": "AX-1222",
+  "qty": 19,
+  "price": 11.72,
+  "tags": [],
+  "dims": {
+   "w": 8,
+   "h": 13
+  },
+  "ok": true
+ },
+ {
+  "id": 7,
+  "sku": "AX-1259",
+  "qty": 3,
+  "price": 13.09,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 9,
+   "h": 15
+  },
+  "ok": true
+ },
+ {
+  "id": 8,
+  "sku": "AX-1296",
+  "qty": 10,
+  "price": 14.46,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 10,
+   "h": 17
+  },
+  "ok": false
+ },
+ {
+  "id": 9,
+  "sku": "AX-1333",
+  "qty": 17,
+  "price": 15.83,
+  "tags": [],
+  "dims": {
+   "w": 11,
+   "h": 19
+  },
+  "ok": true
+ },
+ {
+  "id": 10,
+  "sku": "AX-1370",
+  "qty": 1,
+  "price": 17.2,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 12,
+   "h": 21
+  },
+  "ok": true
+ },
+ {
+  "id": 11,
+  "sku": "AX-1407",
+  "qty": 8,
+  "price": 18.57,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 13,
+   "h": 23
+  },
+  "ok": true
+ },
+ {
+  "id": 12,
+  "sku": "AX-1444",
+  "qty": 15,
+  "price": 19.94,
+  "tags": [],
+  "dims": {
+   "w": 14,
+   "h": 25
+  },
+  "ok": false
+ },
+ {
+  "id": 13,
+  "sku": "AX-1481",
+  "qty": 22,
+  "price": 21.31,
+  "tags": [
+   "new",
+   "eu"
+  ],
+  "dims": {
+   "w": 15,
+   "h": 27
+  },
+  "ok": true
+ }
+]
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "Grep", "arguments": {"pattern": "def test_.*stock", "path": "/srv/app/tests", "output_mode": "content"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+{"matches": [{"file": "tests/test_stock.py", "line": 41, "text": "def test_low_stock_rows():"}], "count": 1}
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "Bash", "arguments": {"command": "python -m pytest tests/test_stock.py -q --tb=short", "timeout": 120000}}
+</tool_call><|im_end|>

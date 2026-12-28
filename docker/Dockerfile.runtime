@@ -1,0 +1,19 @@
+# ARCJet Minimal Production Runtime Image (~50 MB Level Zero layer, zero compiler/oneAPI bloat)
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    gnupg \
+    software-properties-common \
+    && add-apt-repository -y ppa:kobuk-team/intel-graphics \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    libze1 \
+    libze-intel-gpu1 \
+    && apt-get purge -y software-properties-common gnupg \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+CMD ["/bin/bash"]

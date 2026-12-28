@@ -1,0 +1,1 @@
+video_3frames_32x32 4096 25165824 2 2 2 expected/video_3frames_32x32.f32 inputs/video_frame0_32x32.png inputs/video_frame1_32x32.png inputs/video_frame2_32x32.png

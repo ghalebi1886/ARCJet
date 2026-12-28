@@ -1,0 +1,103 @@
+# ARCJet Slim Production Image (< 1 GB)
+# Stage 1: Build binaries + AOT OpenCL C -> native Intel Xe (.bin) kernels
+FROM ubuntu:24.04 AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+ARG INTEL_GRAPHICS_REFRESH=2026-12-14
+ARG ARCJET_OCLOC_DEVICE=arl-h
+
+RUN echo "refresh=${INTEL_GRAPHICS_REFRESH}" && apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    software-properties-common \
+    && add-apt-repository -y ppa:kobuk-team/intel-graphics \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    cmake \
+    ninja-build \
+    pkg-config \
+    python3 \
+    libwebp-dev \
+    libavformat-dev \
+    libavcodec-dev \
+    libswscale-dev \
+    libavutil-dev \
+    libze1 \
+    libze-dev \
+    libze-intel-gpu1 \
+    intel-ocloc \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . /src
+
+RUN cmake -S /src -B /build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DARCJET_ENABLE_GPU=ON \
+    -DARCJET_OCLOC_DEVICE=${ARCJET_OCLOC_DEVICE} \
+    -DARCJET_X86_V3=ON \
+    -DARCJET_REQUIRE_VIDEO_DECODE=ON \
+    && cmake --build /build -j"$(nproc)" \
+    && test -x /build/src/vision/arcjet-video-decode \
+    && test -f /build/xe_bins/xe_screened_lm_head_${ARCJET_OCLOC_DEVICE}.bin \
+    && test -f /build/xe_bins/xe_gemm_slm_a_${ARCJET_OCLOC_DEVICE}.bin \
+    && test -f /build/xe_bins/qsa_prefill_xmx_${ARCJET_OCLOC_DEVICE}.bin \
+    && test -f /build/xe_bins/xe_hc_prefill_${ARCJET_OCLOC_DEVICE}.bin \
+    && test -f /build/xe_bins/xe_w6_decode_${ARCJET_OCLOC_DEVICE}.bin \
+    && test "$(find /build/xe_bins -maxdepth 1 -type f -name "*_${ARCJET_OCLOC_DEVICE}.bin" | wc -l)" -ge 20 \
+    && test "$(find /build -type f -name "*_${ARCJET_OCLOC_DEVICE}.bin" | wc -l)" -ge 21 \
+    && strip --strip-all /build/src/server/arcjet-server \
+             /build/src/pack/arcjet-pack \
+             /build/src/models/qwen4_35b_a3b/arcjet-run \
+             /build/src/vision/arcjet-video-decode \
+             /build/arcjet-arena-keeper
+
+# Stage 2: Minimal Level Zero runtime (~50 MB L0 layer, no compiler or heavyweight toolkit)
+FROM ubuntu:24.04 AS runtime
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+ARG INTEL_GRAPHICS_REFRESH=2026-12-14
+ARG ARCJET_OCLOC_DEVICE=arl-h
+
+RUN echo "refresh=${INTEL_GRAPHICS_REFRESH}" && apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    software-properties-common \
+    && add-apt-repository -y ppa:kobuk-team/intel-graphics \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    libwebp7 \
+    libavformat60 \
+    libavcodec60 \
+    libswscale7 \
+    libavutil58 \
+    libze1 \
+    libze-intel-gpu1 \
+    && apt-get purge -y software-properties-common gnupg \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+WORKDIR /app
+
+COPY --from=builder /build/src/server/arcjet-server /app/bin/arcjet-server
+COPY --from=builder /build/src/pack/arcjet-pack /app/bin/arcjet-pack
+COPY --from=builder /build/src/models/qwen4_35b_a3b/arcjet-run /app/bin/arcjet-run
+COPY --from=builder /build/src/vision/arcjet-video-decode /app/bin/arcjet-video-decode
+COPY --from=builder /build/arcjet-arena-keeper /app/bin/arcjet-arena-keeper
+COPY --from=builder /build/xe_bins/*_${ARCJET_OCLOC_DEVICE}.bin /app/xe_bins/
+COPY deploy/entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+ENV PATH="/app/bin:${PATH}"
+ENV ARCJET_XE_BIN_DIR="/app/xe_bins"
+
+EXPOSE 8089
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8089/health || exit 1
+
+ENTRYPOINT ["/app/entrypoint.sh"]

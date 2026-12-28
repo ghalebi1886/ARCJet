@@ -1,0 +1,62 @@
+# Build directories
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/dist/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.bin
+*.spv
+*.gen
+*.ar
+
+# Model weights, caches, and calibration artifacts
+*.gguf
+*.arcjet
+*.arcjet-engram
+*.safetensors
+*.ajref
+*.e3
+*.npy
+*.npz
+/models/
+/kvcache/
+/deploy/models/
+/deploy/kvcache/
+/bench_results/
+
+# Local secrets & environment configs
+.env
+.env.*
+!.env.example
+deploy/.env
+*.pem
+*.key
+*.crt
+
+# Logs, benchmarks, and private scratch workspaces
+*.log
+*.tsv
+*.raw.jsonl
+.scratch/
+verification/
+.omo/
+.playwright-mcp/
+.worktrees/
+
+# Python / editor / OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

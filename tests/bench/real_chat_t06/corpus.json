@@ -1,0 +1,295 @@
+{
+ "version": 1,
+ "description": "Deploy #5 copy of tests/bench/real_chat/corpus.json with the sampled twin at temperature 0.6 (same seed, same cases, copied texts). Fixed prompts for scripts/real-chat-bench.sh. Real-chat speed is the headline metric; the canonical token-ID prompts of scripts/v11-speed-matrix.sh decode to nonsense and inflate MTP acceptance.",
+ "model": "Qwen4-35B-A3B",
+ "system_prompt": "You are a helpful, concise assistant. (conversation id: {nonce})",
+ "max_tokens": 400,
+ "sampled": {
+  "temperature": 0.6,
+  "seed": 20261210
+ },
+ "category_groups": {
+  "chat_qa": "short chats",
+  "explain": "short chats",
+  "email": "short chats",
+  "summarise": "short chats",
+  "multi_turn": "short chats",
+  "code_write": "coding",
+  "code_fix": "coding",
+  "code_refactor": "coding",
+  "json_tool": "coding",
+  "long_120k": "long 120K",
+  "long_120k_followup": "long 120K follow-up",
+  "long_200k": "long 200K",
+  "long_200k_followup": "long 200K follow-up"
+ },
+ "group_order": [
+  "short chats",
+  "coding",
+  "long 120K",
+  "long 120K follow-up",
+  "long 200K",
+  "long 200K follow-up"
+ ],
+ "cases": [
+  {
+   "id": "chat_qa_sourdough",
+   "category": "chat_qa",
+   "turns": [
+    {
+     "user": "My sourdough starter has been sitting in the fridge for three weeks without being fed. Is it dead, and how do I bring it back?"
+    }
+   ]
+  },
+  {
+   "id": "chat_qa_lisbon",
+   "category": "chat_qa",
+   "turns": [
+    {
+     "user": "I'm visiting Lisbon for four days in March. What should I pack, and which neighbourhoods are best to stay in if I like walking and good coffee?"
+    }
+   ]
+  },
+  {
+   "id": "explain_hash_table",
+   "category": "explain",
+   "turns": [
+    {
+     "user": "Explain how a hash table works and why lookups are usually O(1). Include what happens when two keys collide."
+    }
+   ]
+  },
+  {
+   "id": "explain_inflation",
+   "category": "explain",
+   "turns": [
+    {
+     "user": "Explain what inflation is and why central banks raise interest rates to fight it. Assume I have no economics background."
+    }
+   ]
+  },
+  {
+   "id": "email_landlord",
+   "category": "email",
+   "turns": [
+    {
+     "user": "Write a polite email to my landlord asking him to fix the kitchen tap, which has been dripping for two weeks. I am home any weekday after 5pm. Keep it under 150 words."
+    }
+   ]
+  },
+  {
+   "id": "email_release_moved",
+   "category": "email",
+   "turns": [
+    {
+     "user": "Write an email to my team announcing that Friday's release is moved to Tuesday because QA found a data-migration bug. Be clear about what changes for them and what stays the same."
+    }
+   ]
+  },
+  {
+   "id": "code_write_intervals",
+   "category": "code_write",
+   "turns": [
+    {
+     "user": "Write a Python function merge_intervals(intervals) that merges overlapping [start, end] intervals and returns them sorted by start. Include a docstring and three doctest examples."
+    }
+   ]
+  },
+  {
+   "id": "code_write_debounce",
+   "category": "code_write",
+   "turns": [
+    {
+     "user": "Write a TypeScript debounce(fn, waitMs, options) helper with leading and trailing options and a cancel() method. Keep it dependency-free and explain the edge cases in a short comment."
+    }
+   ]
+  },
+  {
+   "id": "code_fix_top_words",
+   "category": "code_fix",
+   "turns": [
+    {
+     "user": "This function is supposed to break ties alphabetically but the order of tied words comes out wrong. Find the bug and show the corrected function.\n\n```python\ndef top_words(text, n):\n    \"\"\"Return the n most frequent words, most frequent first.\n    Ties must be broken alphabetically (a before b).\"\"\"\n    counts = {}\n    for word in text.lower().split():\n        word = word.strip(\".,;:!?\\\"'\")\n        if word:\n            counts[word] = counts.get(word, 0) + 1\n    ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)\n    return [w for w, c in ranked[:n]]\n```"
+    }
+   ]
+  },
+  {
+   "id": "code_refactor_inventory",
+   "category": "code_refactor",
+   "turns": [
+    {
+     "user": "Refactor this module: remove the duplicated validation and file handling, split anything that is doing too much, and add type hints. Keep the public function names and behaviour. Return the complete refactored file.\n\n```python\n{file:text/inventory_service.py}```"
+    }
+   ]
+  },
+  {
+   "id": "json_extract_invoice",
+   "category": "json_tool",
+   "turns": [
+    {
+     "user": "Extract the data from the text below as JSON with the fields vendor, customer, invoice_number, date (ISO format), currency, total (number) and line_items (array of objects with description, quantity, unit_price). Answer with the JSON only.\n\nInvoice no. 2291-B from Harbourside Print Ltd, issued on 3 March 2026 to Cobalt Studio. Items: 250 business cards at 0.12 EUR each, 4 roll-up banners at 38.50 EUR each, and a design proof fee of 45 EUR. Prices are net; VAT of 19 percent is added, so the total due is 272.51 EUR. Payment is due within 14 days."
+    }
+   ]
+  },
+  {
+   "id": "json_tool_calendar",
+   "category": "json_tool",
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "search_contacts",
+      "description": "Look up a person in the address book by name.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "Full or partial name"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "create_calendar_event",
+      "description": "Create a calendar event.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string",
+         "description": "Event title"
+        },
+        "start": {
+         "type": "string",
+         "description": "Start time, ISO 8601"
+        },
+        "duration_minutes": {
+         "type": "integer",
+         "description": "Length in minutes"
+        },
+        "attendees": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Attendee email addresses"
+        }
+       },
+       "required": [
+        "title",
+        "start",
+        "duration_minutes"
+       ]
+      }
+     }
+    }
+   ],
+   "turns": [
+    {
+     "user": "Set up a 45 minute meeting called 'Q1 planning' with Dana Cho next Thursday at 3 pm. Look her up first to get her email address."
+    }
+   ]
+  },
+  {
+   "id": "summarise_tidal_article",
+   "category": "summarise",
+   "turns": [
+    {
+     "user": "Summarise the article below in five bullet points, then give a one-sentence takeaway.\n\n{file:text/article_tidal_power.txt}"
+    }
+   ]
+  },
+  {
+   "id": "multi_turn_cooking",
+   "category": "multi_turn",
+   "max_tokens": 600,
+   "turns": [
+    {
+     "user": "I want to learn to cook seriously. Where should I start?"
+    },
+    {
+     "user": "Okay. Can you turn that into a one-week practice plan with one dish per evening?"
+    },
+    {
+     "user": "Swap Wednesday for something vegetarian and shorten the plan to five days."
+    }
+   ]
+  },
+  {
+   "id": "multi_turn_ratelimiter",
+   "category": "multi_turn",
+   "max_tokens": 600,
+   "turns": [
+    {
+     "user": "Write a Python class RateLimiter that implements a token bucket with an allow(n=1) method."
+    },
+    {
+     "user": "Make it thread-safe."
+    },
+    {
+     "user": "Now write four pytest tests for it, including one that checks refill over time without sleeping for real."
+    }
+   ]
+  }
+ ],
+ "long_context": {
+  "git_rev": "dce46caac682299b0ef876d5b7f3ad13b82a2b44",
+  "preface": "text/long_preface.txt",
+  "sources": [
+   "CLAUDE.md",
+   "PLAN.md",
+   "CODING_STANDARDS.md",
+   "GLOSSARY.md",
+   "docs/",
+   "include/",
+   "src/",
+   "tests/"
+  ],
+  "extensions": [
+   ".md",
+   ".h",
+   ".cpp",
+   ".sh",
+   ".py",
+   ".txt",
+   ".cmake"
+  ],
+  "max_file_bytes": 60000,
+  "max_total_bytes": 1500000,
+  "sizes": [
+   {
+    "id": "long_120k",
+    "category": "long_120k",
+    "target_tokens": 120000
+   },
+   {
+    "id": "long_200k",
+    "category": "long_200k",
+    "target_tokens": 200000
+   }
+  ],
+  "turns": [
+   {
+    "user": "{long_context}\n\n---\nQuestion about the very first document in the material above (the harbour operations handbook): what is the name of the incident-tracking tool, and what code word does the duty officer use on the radio to declare a full harbour closure?",
+    "expect_all": [
+     "Lanternfish",
+     "Quillback"
+    ]
+   },
+   {
+    "user": "Thanks. One more question about that same first document: how many tugboats are kept on standby overnight, and who is the night-shift duty officer?",
+    "expect_all": [
+     "seven|7",
+     "Ines Varga"
+    ]
+   }
+  ]
+ }
+}

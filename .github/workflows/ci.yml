@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-cpu:
+    name: Linux GCC (CPU + Emulation Tests, -Werror)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 \
+            libwebp-dev libavformat-dev libavcodec-dev libswscale-dev libavutil-dev
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DARCJET_ENABLE_GPU=OFF \
+            -DARCJET_REQUIRE_VIDEO_DECODE=ON \
+            -DCMAKE_CXX_FLAGS="-Werror"
+          cmake --build build -j"$(nproc)"
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure -j4
+      - name: Validate deploy manifests
+        run: ./tests/deploy/validate_deploy_files.sh
+
+  linux-gpu-aot:
+    name: Linux Intel Xe AOT Compile (GPU=ON, ocloc zero-spill)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Intel Graphics PPA & Level Zero / ocloc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl gnupg software-properties-common
+          sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config python3 \
+            libwebp-dev libavformat-dev libavcodec-dev libswscale-dev libavutil-dev \
+            libze1 libze-dev libze-intel-gpu1 intel-ocloc
+      - name: Configure & Build GPU + AOT Kernels
+        run: |
+          cmake -S . -B build-gpu -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DARCJET_ENABLE_GPU=ON \
+            -DARCJET_OCLOC_DEVICE=arl-h \
+            -DARCJET_X86_V3=ON \
+            -DARCJET_REQUIRE_VIDEO_DECODE=ON \
+            -DCMAKE_CXX_FLAGS="-Werror"
+          cmake --build build-gpu -j"$(nproc)"
+      - name: Verify AOT binaries & zero GRF spills
+        run: |
+          test "$(find build-gpu/xe_bins -maxdepth 1 -type f -name '*_arl-h.bin' | wc -l)" -ge 20
+          python3 - <<'PY'
+          import glob, re, sys
+          sys.path.insert(0, "tests/mtp")
+          from t25_zeinfo_check import read_ze_info
+          total_kernels, spills = 0, []
+          for p in sorted(glob.glob("build-gpu/xe_bins/*_arl-h.bin")):
+              text = read_ze_info(p).split("kernels_misc_info:")[0]
+              for b in text.split("  - name:")[1:]:
+                  total_kernels += 1
+                  name = b.splitlines()[0].strip().strip("\"'")
+                  m = re.search(r"spill_mem_size:\s*(\d+)", b)
+                  if m and int(m.group(1)) > 0:
+                      spills.append(f"{p}:{name} spill={m.group(1)}")
+          print(f"Audited {total_kernels} kernels across xe_bins/*_arl-h.bin: {len(spills)} spills")
+          assert total_kernels > 0, "No kernels found"
+          assert not spills, "GRF spills detected:\n" + "\n".join(spills)
+          PY
+
+  macos-cpu:
+    name: macOS Clang (CPU + Emulation Tests, -Werror)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: brew install ninja webp
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build-mac -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DARCJET_ENABLE_GPU=OFF \
+            -DCMAKE_CXX_FLAGS="-Werror"
+          cmake --build build-mac -j4
+      - name: Run CTest
+        run: ctest --test-dir build-mac --output-on-failure -j4

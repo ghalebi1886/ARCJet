@@ -1,0 +1,33 @@
+# Optional standalone Intel NPU 3720 sidecar (OpenVINO Model Server 2026.4+)
+# Uses /dev/accel/accel0 exclusively (0 MiB Arc 140T GPU VRAM).
+# See docs/npu-sidecar.md for model preparation, endpoints, and NAS coexistence notes.
+services:
+  arcjet-npu-sidecar:
+    image: ${OVMS_IMAGE:-openvino/model_server:latest-gpu}
+    container_name: arcjet-npu-sidecar
+    restart: unless-stopped
+    ports:
+      - "${ARCJET_BIND_HOST:-127.0.0.1}:8090:8090"
+    devices:
+      - "/dev/accel/accel0:/dev/accel/accel0"
+    group_add:
+      - "${RENDER_GID:-105}" # host render group GID for /dev/accel/accel0 access
+    volumes:
+      - "${ARCJET_NPU_MODELS_DIR:-./npu-models}:/models:ro"
+    mem_limit: "2g"
+    # Pin sidecar host threads to E-cores on Core Ultra 7 255H so P-cores don't steal PL1/PL2
+    cpuset: "${OVMS_CPUSET:-6-15}"
+    environment:
+      OVMS_TARGET_DEVICE: "NPU"
+      OVMS_PORT: "8090"
+    command:
+      - "--rest_port"
+      - "8090"
+      - "--config_path"
+      - "/models/config.json"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/v1/config"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

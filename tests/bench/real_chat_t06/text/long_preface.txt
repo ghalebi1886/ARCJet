@@ -1,0 +1,24 @@
+=== DOCUMENT 1: Meridian Harbour Authority, Operations Handbook, Section 1 (Night and Incident Procedures) ===
+
+This section describes how the harbour control room runs overnight and what happens when something goes wrong. It is written for new duty officers and is reviewed once a year.
+
+1.1 Control room staffing. The control room is staffed around the clock. The night shift runs from 22:00 to 06:00. The night-shift duty officer is Ines Varga, supported by one traffic coordinator and one radio operator. The day-shift duty officer is Tomasz Brandt. If the duty officer cannot attend, the deputy is Okonkwo Adeyemi, who must be reachable by phone within ten minutes.
+
+1.2 Tugboat standby. The authority keeps seven tugboats on standby overnight: four at the north quay and three at the fish market pier. Each tug is crewed by a skipper and one deckhand. Tugs are named after rivers: Danube, Loire, Tagus, Elbe, Severn, Douro and Vistula. A tug may only leave its berth on the instruction of the duty officer, except in a life-threatening emergency.
+
+1.3 Incident tracking. Every incident, however small, is logged in the incident-tracking tool, which is called Lanternfish. A Lanternfish entry has a four-letter category prefix, a running number, and a severity from 1 (informational) to 4 (critical). Entries of severity 3 or higher must be reviewed by the duty officer within thirty minutes. The tool replaced the paper log book in 2019; the last paper book is kept in the archive room on the second floor.
+
+1.4 Full harbour closure. A full closure stops all vessel movements in and out of the harbour. It can only be declared by the duty officer, or by the deputy if the duty officer is unavailable. The code word used on every radio channel to declare a full closure is Quillback. The code word to lift the closure is Heron. Both words are spoken twice, and the radio operator confirms by repeating the harbour name. A closure must be reported to the regional coast guard within five minutes, and the reference number of that report is recorded in Lanternfish.
+
+1.5 Fog procedure. When visibility drops below 400 metres, the traffic coordinator switches the approach lights to amber and halts departures from berths 12 to 19. Inbound vessels over 90 metres in length are held at the outer anchorage until visibility recovers to 600 metres. The foghorn on the east breakwater is sounded every ninety seconds and is tested on the first Monday of each month at 11:00.
+
+1.6 Fuel spill. A spill of any size is a severity 3 incident. The duty officer calls the environmental response team, closes the nearest drain valves using the numbered key box in the control room (box C-14), and deploys booms from the spill locker at the north quay. The spill locker contains 600 metres of floating boom and 40 absorbent pads. The locker is inspected every quarter; the inspection record is kept by the safety officer, Priya Raman.
+
+1.7 Communications. The primary working channel is VHF channel 14. The backup channel is VHF channel 71. The telephone number for the control room is internal extension 2200. During a full closure only the duty officer, the deputy and the coast guard liaison may use channel 14 for anything other than safety traffic. The press office, headed by Lucia Ferreira, is informed by the duty officer within one hour of a closure and handles all external statements.
+
+1.8 Handover. At each shift change the outgoing duty officer walks the incoming officer through open Lanternfish entries, vessels currently held at anchorage, tugs that are out of service, and any weather warnings. The handover is recorded with both initials. The lamp on the control room door is switched from green to red while a handover is in progress, and nobody except the two officers may enter.
+
+1.9 Review. This section was last revised by the operations committee, chaired by Hannelore Voss, and approved by the harbour master, Captain Dimitri Anagnos. Questions about it should be sent to the committee secretary.
+
+The documents that follow are an unrelated bundle of engineering notes, source files and design documents taken from a software repository. They are included as background material.
+

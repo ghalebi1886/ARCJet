@@ -1,0 +1,17 @@
+The user wants notes.txt read.
+</think>
+
+I'll read the file.
+
+<tool_call>
+<function=Read>
+<parameter=file_path>
+notes.txt
+</parameter>
+</function>
+</tool_call>
+=====
+Nothing else to check.
+</think>
+
+All good.

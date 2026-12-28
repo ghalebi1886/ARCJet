@@ -1,0 +1,5 @@
+rgb_37x53 inputs/rgb_37x53.png 1024 4096 1 4 2 expected/rgb_37x53.f32
+rgba_40x24 inputs/rgba_40x24.png 1024 4096 1 2 2 expected/rgba_40x24.f32
+grey_48x33 inputs/grey_48x33.png 512 1024 1 2 2 expected/grey_48x33.f32
+rgb16_16x16 inputs/rgb16_16x16.png 1024 1024 1 2 2 expected/rgb16_16x16.f32
+rgb_32x32 inputs/rgb_32x32.png 1024 1024 1 2 2 expected/rgb_32x32.f32

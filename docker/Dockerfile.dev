@@ -1,0 +1,34 @@
+# ARCJet Development & AOT Kernel Build Image
+# Ubuntu 24.04 + Intel Graphics PPA (Level Zero 1.27 + intel-ocloc + IGC) without 10+ GB oneAPI/SYCL bloat.
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+ARG INTEL_GRAPHICS_REFRESH=2026-12-14
+
+RUN echo "refresh=${INTEL_GRAPHICS_REFRESH}" && apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    software-properties-common \
+    && add-apt-repository -y ppa:kobuk-team/intel-graphics \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    cmake \
+    ninja-build \
+    pkg-config \
+    python3 \
+    libwebp-dev \
+    libavformat-dev \
+    libavcodec-dev \
+    libswscale-dev \
+    libavutil-dev \
+    libze1 \
+    libze-dev \
+    libze-intel-gpu1 \
+    intel-ocloc \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+CMD ["/bin/bash"]

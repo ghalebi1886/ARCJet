@@ -1,0 +1,15 @@
+{
+ "reasoning_content": "Thinking Process:\nThe user is asking me to think step by step about why a chat parser must distinguish literal quoted `",
+ "content": "` inside reasoning from an actual turn boundary, and then write `IM_START_SAFE_211` as the final visible answer.\n\nLet me think about this carefully.\n\nA chat parser processes a conversation stream and needs to identify turn boundaries — the points where one speaker's turn ends and another's begins. These boundaries are often marked by special tokens or delimiters.\n\nNow, the issue: if a model's reasoning contains a literal quoted string that looks like a turn boundary marker (for example, a quoted `</think>` or similar token), the parser might mistakenly treat that as an actual turn boundary rather than as content within the current turn.\n\nWhy this matters:\n\n1. **False turn splitting**: If the parser sees a boundary marker inside reasoning text and splits there, it would truncate the current turn prematurely and start a new turn. This corrupts the conversation structure — the rest of the reasoning would be misattributed to a new turn.\n\n2. **Semantic vs. syntactic distinction**: The parser must distinguish between a token that is *syntactically* a boundary marker (appearing in the control channel) and one that is *semantically* quoted content (appearing inside a string, code block, or reasoning block). The same character sequence can mean two different things depending on context.\n\n3. **Reasoning blocks are opaque content**: Reasoning/thinking blocks are meant to be treated as opaque content. A parser that naively scans for boundary markers inside these blocks will produce false positives. The parser needs to either skip reasoning blocks entirely when looking for boundaries, or use a more robust parsing strategy (e.g., proper tokenization, context-aware delimiters, or escaping).\n\n4. **Security and injection concerns**: If an attacker can craft input that contains a literal boundary marker, they might be able to inject fake turns, hijack the conversation flow, or",
+ "finish_reason": "length",
+ "usage": {
+  "prompt_tokens": 52,
+  "completion_tokens": 409,
+  "total_tokens": 461,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 52,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ }
+}

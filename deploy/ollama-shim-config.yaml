@@ -1,0 +1,18 @@
+# Ready-to-paste `ollama-shim` route configuration for ARCJet (`Qwen4-35B-A3B`)
+# Add this entry to your `ollama-shim` config manually; do not modify live containers automatically.
+
+models:
+  - name: "qwen4-35b-a3b:arcjet"
+    aliases:
+      - "Qwen4-35B-A3B"
+      - "qwen4:35b"
+    backend: "openai"
+    base_url: "http://127.0.0.1:8089/v1"
+    # If ollama-shim shares a Docker bridge network with arcjet, use:
+    # base_url: "http://arcjet:8089/v1"
+    upstream_model: "Qwen4-35B-A3B"
+    api_key: "sk-arcjet-local"
+    capabilities:
+      - "completion"
+      - "thinking"
+    context_length: 32768

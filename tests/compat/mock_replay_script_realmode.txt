@@ -1,0 +1,35 @@
+Reading it.
+</think>
+
+I will read the file.
+
+<tool_call>
+<function=Read>
+<parameter=file_path>
+notes.txt
+</parameter>
+</function>
+</tool_call>
+=====
+Done.
+</think>
+
+The secret word is PINEAPPLE.
+=====
+Reading it.
+</think>
+
+I will read the file.
+
+<tool_call>
+<function=Read>
+<parameter=file_path>
+notes.txt
+</parameter>
+</function>
+</tool_call>
+=====
+Done.
+</think>
+
+The secret word is PINEAPPLE.
